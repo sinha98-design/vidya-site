@@ -773,9 +773,18 @@
     .fb-leaf.turned { transform: rotateY(-178deg); }
     .fb-leaf.instant { transition: none; }
     .fb-front, .fb-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    /* a turned strip stays lying on the left page, showing its back */
+    .fb-land {
+      position: absolute; inset: 0; z-index: 3; display: none;
+      filter: drop-shadow(0 1px 1.5px rgba(60, 40, 20, .3));
+    }
+    .fb-land-paper {
+      position: absolute; inset: 0;
+      background: #f6f4f0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.55  0 0 0 0 0.52  0 0 0 0 0.48  0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    .fb-land.on { display: block; }
     .fb-back {
       transform: rotateY(180deg);
-      background: #ebe1cf; /* plain scrapbook paper on the back */
     }
     /* glossy print: a soft shine across the paper, and the fold's shadow at the spine */
     .fb-under::after, .fb-front::after, .fb-back::after {
@@ -863,12 +872,7 @@
       filter: drop-shadow(0 8px 14px rgba(80, 0, 0, .18));
     }
     .fb-caption { margin: 18px 0 0; font-weight: 700; color: var(--ink); text-align: center; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; }
-    .fb-flip {
-      font: inherit; font-size: 13px; color: var(--red); background: #fff; border: 1.5px solid var(--red);
-      border-radius: 999px; padding: 6px 14px; cursor: pointer;
-    }
-    .fb-flip:hover { background: var(--red); color: #fff; }
-    .fb-flip:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+    .fb-spread:focus-visible { outline: 3px solid var(--gold); outline-offset: 10px; }
   </style>
 </head>
 <body>
@@ -939,7 +943,7 @@
         <div class="fb-pages" aria-hidden="true"></div>
       </div>
     </div>
-    <p class="fb-caption">Illustration: flip through my designs <button class="fb-flip" type="button">Open the magazine</button></p>
+    <p class="fb-caption">Flip through my designs</p>
   </section>
 
   <div class="strip" aria-hidden="true" hidden>
@@ -1229,16 +1233,13 @@
       //   { src: 'images/designs/name.jpg', alt: 'what the design shows' }
       // until then, three stand-in pages show how the flip works.
       // each page is a scrapbook page: the design pinned in the middle, with
-      // my photos, paint chips and a note around it (my own pictures only)
+      // paint chips, tape and a note around it
       var designs = [
         { color: '#8b0000', label: 'Design 1', note: 'things that stop me', sub: 'light on petals',
-          photos: [['images/photos/photo-07.jpg', '3 / 4'], ['images/photos/photo-06.jpg', '4 / 3']],
           chips: ['#8b0000', '#e7a3b4', '#2a2e38'], tape: ['#e7a3b4', '#c9a24a'] },
         { color: '#2a2e38', label: 'Design 2', note: 'drawn from memory', sub: 'blue pencil',
-          photos: [['images/work/victory.jpg', '4 / 3'], ['images/photos/photo-04.jpg', '3 / 4']],
           chips: ['#2a2e38', '#c9a24a', '#dfa996'], tape: ['#c9a24a', '#e7a3b4'] },
         { color: '#c9a24a', label: 'Design 3', note: 'colour first', sub: 'sunsets & bougainvillea',
-          photos: [['images/photos/photo-10.jpg', '3 / 2'], ['images/photos/photo-02.jpg', '3 / 4']],
           chips: ['#c9a24a', '#8b0000', '#e7a3b4'], tape: ['#dfa996', '#c9a24a'] }
       ];
       var pages = book.querySelector('.fb-pages');
@@ -1335,12 +1336,9 @@
           '<svg class="sb-doodle" viewBox="0 0 24 24" style="left:50%;bottom:20%" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>' +
           '</div>';
       }
-      // the left page: what inspires me, all my own photos
+      // the left page: what inspires me
       document.querySelector('.fb-left-in').innerHTML =
         '<div class="sb">' +
-        photo(['images/photos/photo-01.jpg', '9 / 16'], 'left:7%;top:5%;width:30%;transform:rotate(-5deg)', '#c9a24a') +
-        photo(['images/photos/photo-05.jpg', '3 / 4'], 'left:44%;top:8%;width:36%;transform:rotate(4deg)', '#e7a3b4') +
-        photo(['images/photos/photo-03.jpg', '3 / 4'], 'left:34%;top:50%;width:34%;transform:rotate(-3deg)', '#dfa996') +
         '<div class="sb-chips" style="left:8%;top:60%;width:22%;flex-direction:column;transform:rotate(-4deg)">' +
           '<i style="--c:#8b0000;aspect-ratio:4/3"></i><i style="--c:#e7a3b4;aspect-ratio:4/3"></i><i style="--c:#c9a24a;aspect-ratio:4/3"></i></div>' +
         '<p class="sb-note" style="right:6%;bottom:6%;width:44%;transform:rotate(2deg)">what inspires me<small>my scrapbook</small></p>' +
@@ -1356,31 +1354,66 @@
         var back = document.createElement('div'); back.className = 'fb-back';
         var underInk = document.createElement('div'); underInk.className = 'fb-ink';
         var frontInk = document.createElement('div'); frontInk.className = 'fb-ink';
-        under.appendChild(underInk); front.appendChild(frontInk);
+        var backInk = document.createElement('div'); backInk.className = 'fb-ink';
+        under.appendChild(underInk); front.appendChild(frontInk); back.appendChild(backInk);
         // paper cut along the tears; the printed picture stops a little short,
         // leaving the rough white core you see on real torn paper
         under.style.clipPath = front.style.clipPath = band(r, false, false);
         underInk.style.clipPath = frontInk.style.clipPath = band(r, true, false);
-        back.style.clipPath = band(r, false, true); // the back is seen mirrored
+        // the back is seen mirrored
+        back.style.clipPath = band(r, false, true);
+        backInk.style.clipPath = band(r, true, true);
         leaf.appendChild(front); leaf.appendChild(back);
         row.appendChild(under); row.appendChild(leaf);
         pages.appendChild(row);
+        // where this strip lies once it has been turned: on the left page, back side up
+        var land = document.createElement('div'); land.className = 'fb-land';
+        var landPaper = document.createElement('div'); landPaper.className = 'fb-land-paper';
+        var landInk = document.createElement('div'); landInk.className = 'fb-ink';
+        landPaper.style.clipPath = band(r, false, true);
+        landInk.style.clipPath = band(r, true, true);
+        landPaper.appendChild(landInk); land.appendChild(landPaper);
+        document.querySelector('.fb-left-in').appendChild(land);
         // each strip keeps its own place in the designs, so they can be mixed and matched
-        rows.push({ under: underInk, leaf: leaf, front: frontInk, at: 0, busy: false });
+        rows.push({ under: underInk, leaf: leaf, front: frontInk, back: backInk,
+                    land: land, landInk: landInk, at: 0, busy: false });
+      }
+      // the back of each design's page: a scrapbook page of its own
+      function backArt(d) {
+        var box = document.createElement('div');
+        box.className = 'fb-slice';
+        var t = d.tape || ['#e7a3b4', '#c9a24a'];
+        box.innerHTML = '<div class="sb">' +
+          '<p class="sb-note" style="left:10%;top:7%;width:56%;font-size:1.25em;transform:rotate(-3deg)">' +
+            (d.note || '') + (d.sub ? '<small>' + d.sub + '</small>' : '') + '</p>' +
+          '<span class="sb-tape" style="left:44%;top:4.5%;width:22%;height:4%;transform:rotate(18deg);--tape:' + t[0] + '"></span>' +
+          '<div class="sb-chips" style="right:9%;top:40%;width:24%;flex-direction:column;transform:rotate(5deg)">' +
+            (d.chips || []).map(function (c) { return '<i style="--c:' + c + ';aspect-ratio:4/3"></i>'; }).join('') + '</div>' +
+          '<p class="sb-note" style="left:12%;top:46%;width:44%;transform:rotate(2deg)">' + (d.label || '') +
+            '<small>notes &amp; colours</small></p>' +
+          '<svg class="sb-doodle" viewBox="0 0 24 24" style="left:20%;bottom:14%;width:14%" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.4-9.3C1.2 8.2 3.4 4.8 6.9 4.8c2.2 0 3.6 1.3 5.1 3.1 1.5-1.8 2.9-3.1 5.1-3.1 3.5 0 5.7 3.4 4.3 6.9C19.5 16.4 12 21 12 21z"/></svg>' +
+          '<span class="sb-tape" style="right:14%;bottom:12%;width:26%;height:4%;transform:rotate(-12deg);--tape:' + t[1] + '"></span>' +
+          '</div>';
+        return box;
       }
       function setUp(x) {
         x.leaf.classList.add('instant');
         x.leaf.classList.remove('turned');
         fill(x.front, designs[x.at]);
+        x.back.textContent = ''; x.back.appendChild(backArt(designs[x.at]));
         fill(x.under, designs[(x.at + 1) % designs.length]);
         void x.leaf.offsetWidth; // let the reset land before turning again
         x.leaf.classList.remove('instant');
+      }
+      // the turned strip settles onto the left page, showing the back of the design it came from
+      function landRow(x, d) {
+        x.landInk.textContent = ''; x.landInk.appendChild(backArt(d));
+        x.land.classList.add('on');
       }
       // the magazine starts closed, showing my cover on the front
       var last = designs.length - 1, closed = true, moving = false;
       var spread = document.querySelector('.fb-spread');
       var left = spread.querySelector('.fb-left');
-      var button = document.querySelector('.fb-flip');
       left.querySelector('.fb-front-cover').appendChild(art({ cover: true }));
 
       // turn one strip over to its next design; a strip on the last design stays put
@@ -1389,6 +1422,7 @@
         if (closed || moving || x.busy || x.at >= last) return;
         x.busy = true;
         var done = function () {
+          landRow(x, designs[x.at]);
           x.at += 1; setUp(x); x.busy = false;
           // every strip on the last page: close the magazine
           if (rows.every(function (r) { return r.at >= last && !r.busy; })) setTimeout(close, 500);
@@ -1397,13 +1431,32 @@
         x.leaf.classList.add('turned');
         setTimeout(done, 1050);
       }
+      // click a turned strip on the left page: it turns back to the page before
+      function flipBack(i) {
+        var x = rows[i];
+        if (closed || moving || x.busy || x.at <= 0) return;
+        x.busy = true;
+        var prev = x.at - 1;
+        // pick the strip up off the left page: it starts lying there, back side up
+        x.leaf.classList.add('instant', 'turned');
+        fill(x.front, designs[prev]);
+        x.back.textContent = ''; x.back.appendChild(backArt(designs[prev]));
+        fill(x.under, designs[x.at]);
+        // underneath it on the left page: the strip turned before it, if any
+        if (prev > 0) landRow(x, designs[prev - 1]); else x.land.classList.remove('on');
+        var done = function () { x.at = prev; setUp(x); x.busy = false; };
+        if (calm) return done();
+        void x.leaf.offsetWidth;
+        x.leaf.classList.remove('instant');
+        x.leaf.classList.remove('turned');
+        setTimeout(done, 1050);
+      }
       // the last page: close the magazine, showing the back cover
       function close() {
         if (closed) return;
         closed = moving = true;
         left.classList.add('is-back', 'on-top', 'shut');
         spread.classList.add('closed');
-        button.textContent = 'Turn it over ↺';
         setTimeout(function () { moving = false; }, calm ? 0 : 1200);
       }
       // the back cover: turn the magazine over to its front cover
@@ -1412,15 +1465,13 @@
         spread.classList.add('turn-over');
         setTimeout(function () { left.classList.remove('is-back'); }, calm ? 0 : 250);
         setTimeout(function () { spread.classList.remove('turn-over'); moving = false; }, calm ? 0 : 520);
-        button.textContent = 'Open the magazine';
       }
       // the front cover: open the magazine at my first design
       function open() {
         moving = true;
-        rows.forEach(function (x) { x.at = 0; setUp(x); });
+        rows.forEach(function (x) { x.at = 0; setUp(x); x.land.classList.remove('on'); });
         left.classList.remove('shut');
         spread.classList.remove('closed');
-        button.textContent = 'Flip page ↻';
         setTimeout(function () { left.classList.remove('on-top'); closed = moving = false; }, calm ? 0 : 1200);
       }
       function closedClick() {
@@ -1433,12 +1484,19 @@
       spread.addEventListener('click', function (e) {
         if (closed) return closedClick();
         var b = book.getBoundingClientRect();
-        if (e.clientX < b.left) return; // the left page doesn't turn
         var y = (e.clientY - b.top) / b.height;
-        flipRow(y < 1 / 3 ? 0 : y < 2 / 3 ? 1 : 2);
+        var row = y < 1 / 3 ? 0 : y < 2 / 3 ? 1 : 2;
+        // right page: turn forward; left page: turn that strip back
+        if (e.clientX < b.left) flipBack(row); else flipRow(row);
       });
-      // the button turns all three, one after another (or opens the closed magazine)
-      button.addEventListener('click', function () {
+      // no button: with the keyboard, Enter or Space opens the magazine
+      // or turns all three strips, one after another
+      spread.tabIndex = 0;
+      spread.setAttribute('role', 'button');
+      spread.setAttribute('aria-label', 'My illustration designs in a magazine: press to open it or turn the pages');
+      spread.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
         if (closed) return closedClick();
         rows.forEach(function (x, i) { setTimeout(function () { flipRow(i); }, i * 650); });
       });
