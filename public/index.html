@@ -689,6 +689,141 @@
       .book-next { right: 0; }
       .book-bar { margin-top: 20px; padding: 0 52px; min-height: 52px; }
     }
+    /* ---------- torn glossy magazine page: three strips turn one by one ---------- */
+    /* an open magazine lying on a soft grey table, seen from above */
+    .flipbook {
+      padding: 56px 16px 48px; display: flex; flex-direction: column; align-items: center;
+      background: radial-gradient(120% 90% at 50% 40%, #f1f1f2 0%, #e3e4e6 70%, #d9dadc 100%);
+    }
+    .fb-spread {
+      --w: min(300px, calc((100vw - 48px) / 2));
+      position: relative; display: flex; cursor: pointer;
+      filter: drop-shadow(0 18px 22px rgba(30, 30, 40, .22)) drop-shadow(0 3px 5px rgba(30, 30, 40, .16));
+      perspective: 2000px;
+      transition: transform 1s cubic-bezier(.45, .05, .25, 1) .15s;
+    }
+    /* closed: the magazine slides to the middle of the table */
+    .fb-spread.closed { transform: translateX(calc(var(--w) / -2)); }
+    .fb-left, .fb-book { position: relative; width: var(--w); aspect-ratio: 3 / 4; }
+    .fb-book { perspective: 1600px; z-index: 2; }
+    /* the left half of the magazine swings over the fold to close it */
+    .fb-left {
+      z-index: 1; transform-origin: right center; transform-style: preserve-3d;
+      transition: transform 1.15s cubic-bezier(.45, .05, .25, 1);
+    }
+    .fb-left.shut { transform: rotateY(180deg); }
+    .fb-left.on-top { z-index: 3; }
+    .fb-left.shut::before, .fb-left.on-top::before { display: none; }
+    .fb-left-in, .fb-left-out {
+      position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    }
+    /* the outside of the magazine: my cover on the front, glossy red on the back */
+    .fb-left-out { transform: rotateY(180deg); overflow: hidden; }
+    .fb-left-out::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3;
+      background:
+        linear-gradient(90deg, rgba(0,0,0,.25), rgba(0,0,0,.05) 5%, transparent 12%),
+        linear-gradient(115deg, transparent 32%, rgba(255,255,255,.3) 46%, rgba(255,255,255,.06) 54%, transparent 64%);
+    }
+    .fb-front-cover, .fb-back-cover { position: absolute; inset: 0; }
+    .fb-back-cover {
+      display: none; align-items: flex-end; justify-content: center; padding-bottom: 9%;
+      background: var(--red);
+    }
+    .fb-back-cover span {
+      font-family: var(--name-font); font-weight: 800; color: #fff; letter-spacing: .08em;
+      font-size: clamp(11px, calc(var(--w) * .06), 18px);
+    }
+    .fb-left.is-back .fb-front-cover { display: none; }
+    .fb-left.is-back .fb-back-cover { display: flex; }
+    /* turning the closed magazine over, from back to front */
+    .fb-spread.turn-over { animation: fb-turn .5s ease; }
+    @keyframes fb-turn { 50% { transform: translateX(calc(var(--w) / -2)) scaleX(0.02); } }
+    @media (prefers-reduced-motion: reduce) { .fb-spread, .fb-left { transition: none; } }
+    /* the left page: glossy paper, bending down into the fold */
+    .fb-left-in {
+      background:
+        linear-gradient(270deg, rgba(0,0,0,.26), rgba(0,0,0,.07) 6%, transparent 16%),
+        linear-gradient(90deg, rgba(255,255,255,.6), transparent 10%),
+        linear-gradient(115deg, transparent 35%, rgba(255,255,255,.35) 48%, transparent 60%),
+        #f7f5f1;
+    }
+    /* the stack of pages shows along the outer edges of both pages */
+    .fb-left::before, .fb-book::before {
+      content: ""; position: absolute; z-index: -1;
+      background: repeating-linear-gradient(90deg, #fff 0 1px, #e2dfda 1px 2px);
+    }
+    .fb-left::before { inset: 3px 0 -4px -5px; }
+    .fb-book::before { inset: 3px -5px -4px 0; }
+    /* every strip covers the whole page and is cut to its band by its torn edges,
+       so neighbouring strips meet along the same tear, like one sheet ripped in three */
+    .fb-pages { position: absolute; inset: 0; background: #f1eee9; }
+    .fb-row { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+    .fb-under, .fb-front, .fb-back {
+      position: absolute; inset: 0; overflow: hidden;
+      /* the paper's white core, seen along the tear: soft, slightly grainy fibres */
+      background: #f6f4f0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.55  0 0 0 0 0.52  0 0 0 0 0.48  0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    .fb-ink { position: absolute; inset: 0; }
+    .fb-leaf {
+      position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d;
+      transition: transform .95s cubic-bezier(.45, .05, .25, 1);
+    }
+    .fb-leaf.turned { transform: rotateY(-178deg); }
+    .fb-leaf.instant { transition: none; }
+    .fb-front, .fb-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .fb-back {
+      transform: rotateY(180deg);
+      background: #f7f4ef; /* plain glossy paper on the back */
+    }
+    /* glossy print: a soft shine across the paper, and the fold's shadow at the spine */
+    .fb-under::after, .fb-front::after, .fb-back::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+      background:
+        linear-gradient(90deg, rgba(0,0,0,.28), rgba(0,0,0,.06) 7%, transparent 14%),
+        linear-gradient(115deg, transparent 30%, rgba(255,255,255,.38) 44%, rgba(255,255,255,.08) 52%, transparent 62%);
+    }
+    .fb-back::after {
+      background:
+        linear-gradient(270deg, rgba(0,0,0,.28), rgba(0,0,0,.06) 7%, transparent 14%),
+        linear-gradient(245deg, transparent 30%, rgba(255,255,255,.38) 44%, rgba(255,255,255,.08) 52%, transparent 62%);
+    }
+    .fb-leaf.turned .fb-front::after, .fb-leaf.turned .fb-back::after { transition: opacity .95s; }
+    /* each strip holds the whole design; its torn edges show only its third */
+    .fb-slice { position: absolute; inset: 0; }
+    .fb-slice img { display: block; width: 100%; height: 100%; object-fit: contain; background: #fff; }
+    /* stand-in pages until my design pictures go in */
+    .fb-art {
+      width: 100%; height: 100%; display: grid; place-items: center; text-align: center;
+      font-weight: 700; color: rgba(255,255,255,.95); letter-spacing: .02em;
+    }
+    .fb-art b { display: block; font-family: var(--name-font); font-size: 44px; line-height: 1; }
+    .fb-art small { display: block; font-size: 12px; margin-top: 6px; opacity: .85; }
+    /* the front page: a fashion-magazine cover with my name as the masthead */
+    .fb-cover {
+      position: relative; width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(120% 80% at 50% 35%, #fbe9ec 0%, #f3d0d6 70%, #eebfc7 100%);
+    }
+    .fb-mast {
+      position: absolute; left: 3%; right: 3%; top: 2.5%; width: 94%; height: auto; overflow: visible;
+    }
+    .fb-mast text {
+      font-family: var(--name-font); font-weight: 800; font-size: 62px; letter-spacing: -1px;
+      fill: var(--red);
+    }
+    /* my figure stands in front of the masthead, head over the letters, like a real cover */
+    .fb-slice .fb-cover-fig {
+      position: absolute; left: 50%; bottom: 0; height: 88%; width: auto; transform: translateX(-50%);
+      background: none; object-fit: fill;
+      filter: drop-shadow(0 8px 14px rgba(80, 0, 0, .18));
+    }
+    .fb-caption { margin: 18px 0 0; font-weight: 700; color: var(--ink); text-align: center; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; }
+    .fb-flip {
+      font: inherit; font-size: 13px; color: var(--red); background: #fff; border: 1.5px solid var(--red);
+      border-radius: 999px; padding: 6px 14px; cursor: pointer;
+    }
+    .fb-flip:hover { background: var(--red); color: #fff; }
+    .fb-flip:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
   </style>
 </head>
 <body>
@@ -747,6 +882,19 @@
         </div>
       </div>
     </div>
+  </section>
+
+  <!-- my illustration designs as a torn glossy magazine page: three strips
+       (top, middle, bottom) that flip over one by one to the next design -->
+  <section class="flipbook" id="designs" aria-label="My illustration designs">
+    <!-- starts closed on my cover; click to open, flip the torn strips, and it closes at the end -->
+    <div class="fb-spread closed">
+      <div class="fb-left shut on-top" aria-hidden="true"><div class="fb-left-in"></div><div class="fb-left-out"><div class="fb-front-cover"></div><div class="fb-back-cover"><span>VIDYA SINHA</span></div></div></div>
+      <div class="fb-book" role="img" aria-label="A glossy magazine with my name and illustration on the cover; inside, the right page is torn into three strips that flip one by one through my illustration designs">
+        <div class="fb-pages" aria-hidden="true"></div>
+      </div>
+    </div>
+    <p class="fb-caption">Illustration: flip through my designs <button class="fb-flip" type="button">Open the magazine</button></p>
   </section>
 
   <div class="strip" aria-hidden="true" hidden>
@@ -1025,6 +1173,196 @@
         if (entries[0].isIntersecting) { seen.disconnect(); afterStamp(type); }
       }, { threshold: 0.3 });
       seen.observe(box);
+    })();
+  </script>
+  <script>
+    // torn magazine page: three strips flip over one by one to the next design
+    (function () {
+      var book = document.querySelector('.fb-book');
+      if (!book) return;
+      // my illustration designs, in order. Pictures go here as
+      //   { src: 'images/designs/name.jpg', alt: 'what the design shows' }
+      // until then, three stand-in pages show how the flip works.
+      var designs = [
+        { color: '#8b0000', label: 'Design 1' },
+        { color: '#2a2e38', label: 'Design 2' },
+        { color: '#c9a24a', label: 'Design 3' }
+      ];
+      var pages = book.querySelector('.fb-pages');
+      var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      
+
+      // two tear lines across the page, a third and two thirds of the way down.
+      // a tear wanders gently, with small rough bites, like ripped magazine paper.
+      // like a real torn sheet: the tear wanders slowly, and the white paper core
+      // swells into soft lumps in places and thins to a thread in others
+      var N = 110;
+      function waves(k) { // a few slow random waves added together
+        var w = [];
+        for (var j = 0; j < k; j++) w.push([Math.random() * 2 + 0.6 + j, Math.random() * 6.3, Math.random()]);
+        return function (t) {
+          var s = 0;
+          w.forEach(function (q) { s += Math.sin(t * q[0] * Math.PI + q[1]) * q[2]; });
+          return s;
+        };
+      }
+      function lumps(t, n, max) { // a few soft bumps of white paper along the tear
+        var s = 0;
+        for (var j = 0; j < n.length; j++) {
+          var d = (t - n[j][0]) / n[j][1];
+          s += n[j][2] * Math.exp(-d * d);
+        }
+        return Math.min(max, s);
+      }
+      function bumps(count) {
+        var b = [];
+        for (var j = 0; j < count; j++) b.push([Math.random(), 0.04 + Math.random() * 0.08, 1 + Math.random() * 3.5]);
+        return b;
+      }
+      function tearLine(at) {
+        var line = [], wander = waves(3), up = bumps(3), down = bumps(3);
+        for (var i = 0; i <= N; i++) {
+          var t = i / N;
+          line.push({
+            x: t * 100, at: at,
+            dy: wander(t) * 6,
+            // white core shown on the strip above / below, with a fine fuzzy edge
+            above: 0.6 + lumps(t, up, 4.5) + Math.random() * 0.8,
+            below: 0.6 + lumps(t, down, 4.5) + Math.random() * 0.8,
+            fuzz: (Math.random() - 0.5) * 1.1
+          });
+        }
+        return line;
+      }
+      var tears = [tearLine(100 / 3), tearLine(200 / 3)];
+      function pt(x, p, extra, mirror) {
+        return (mirror ? 100 - x : x).toFixed(2) + '% calc(' + p.at.toFixed(3) + '% + ' + (p.dy + extra).toFixed(2) + 'px)';
+      }
+      // the outline of strip r: its top tear (or the page top), its bottom tear (or the page bottom).
+      // inset > 0 pulls the edges in, to leave the white torn core showing
+      function band(r, inset, mirror) {
+        var out = [], i, p;
+        if (r === 0) out.push((mirror ? 100 : 0) + '% 0%', (mirror ? 0 : 100) + '% 0%');
+        else for (i = 0; i <= N; i++) { p = tears[r - 1][i]; out.push(pt(p.x, p, 0.4 + p.fuzz * 0.5 + (inset ? p.below : 0), mirror)); }
+        if (r === 2) out.push((mirror ? 0 : 100) + '% 100%', (mirror ? 100 : 0) + '% 100%');
+        else for (i = N; i >= 0; i--) { p = tears[r][i]; out.push(pt(p.x, p, -0.4 + p.fuzz * 0.5 - (inset ? p.above : 0), mirror)); }
+        return 'polygon(' + out.join(',') + ')';
+      }
+      function art(d) {
+        var box = document.createElement('div');
+        box.className = 'fb-slice';
+        if (d.cover) {
+          box.innerHTML = '<div class="fb-cover">' +
+            '<svg class="fb-mast" viewBox="0 0 300 64"><text x="150" y="56" text-anchor="middle" textLength="290" lengthAdjust="spacingAndGlyphs">VIDYA SINHA</text></svg>' +
+            '<img class="fb-cover-fig" src="images/cover-figure.png" alt="" decoding="async">' +
+            '</div>';
+        } else if (d.src) {
+          var im = document.createElement('img');
+          im.src = d.src; im.alt = ''; im.decoding = 'async';
+          box.appendChild(im);
+        } else {
+          box.innerHTML = '<div class="fb-art" style="background:' + d.color + '"><div><b>' +
+            d.label + '</b><small>my design goes here</small></div></div>';
+        }
+        return box;
+      }
+      function fill(el, d) { el.textContent = ''; el.appendChild(art(d)); }
+
+      var rows = [];
+      for (var r = 0; r < 3; r++) {
+        var row = document.createElement('div'); row.className = 'fb-row';
+        var under = document.createElement('div'); under.className = 'fb-under';
+        var leaf = document.createElement('div'); leaf.className = 'fb-leaf';
+        var front = document.createElement('div'); front.className = 'fb-front';
+        var back = document.createElement('div'); back.className = 'fb-back';
+        var underInk = document.createElement('div'); underInk.className = 'fb-ink';
+        var frontInk = document.createElement('div'); frontInk.className = 'fb-ink';
+        under.appendChild(underInk); front.appendChild(frontInk);
+        // paper cut along the tears; the printed picture stops a little short,
+        // leaving the rough white core you see on real torn paper
+        under.style.clipPath = front.style.clipPath = band(r, false, false);
+        underInk.style.clipPath = frontInk.style.clipPath = band(r, true, false);
+        back.style.clipPath = band(r, false, true); // the back is seen mirrored
+        leaf.appendChild(front); leaf.appendChild(back);
+        row.appendChild(under); row.appendChild(leaf);
+        pages.appendChild(row);
+        // each strip keeps its own place in the designs, so they can be mixed and matched
+        rows.push({ under: underInk, leaf: leaf, front: frontInk, at: 0, busy: false });
+      }
+      function setUp(x) {
+        x.leaf.classList.add('instant');
+        x.leaf.classList.remove('turned');
+        fill(x.front, designs[x.at]);
+        fill(x.under, designs[(x.at + 1) % designs.length]);
+        void x.leaf.offsetWidth; // let the reset land before turning again
+        x.leaf.classList.remove('instant');
+      }
+      // the magazine starts closed, showing my cover on the front
+      var last = designs.length - 1, closed = true, moving = false;
+      var spread = document.querySelector('.fb-spread');
+      var left = spread.querySelector('.fb-left');
+      var button = document.querySelector('.fb-flip');
+      left.querySelector('.fb-front-cover').appendChild(art({ cover: true }));
+
+      // turn one strip over to its next design; a strip on the last design stays put
+      function flipRow(i) {
+        var x = rows[i];
+        if (closed || moving || x.busy || x.at >= last) return;
+        x.busy = true;
+        var done = function () {
+          x.at += 1; setUp(x); x.busy = false;
+          // every strip on the last page: close the magazine
+          if (rows.every(function (r) { return r.at >= last && !r.busy; })) setTimeout(close, 500);
+        };
+        if (calm) return done();
+        x.leaf.classList.add('turned');
+        setTimeout(done, 1050);
+      }
+      // the last page: close the magazine, showing the back cover
+      function close() {
+        if (closed) return;
+        closed = moving = true;
+        left.classList.add('is-back', 'on-top', 'shut');
+        spread.classList.add('closed');
+        button.textContent = 'Turn it over ↺';
+        setTimeout(function () { moving = false; }, calm ? 0 : 1200);
+      }
+      // the back cover: turn the magazine over to its front cover
+      function turnOver() {
+        moving = true;
+        spread.classList.add('turn-over');
+        setTimeout(function () { left.classList.remove('is-back'); }, calm ? 0 : 250);
+        setTimeout(function () { spread.classList.remove('turn-over'); moving = false; }, calm ? 0 : 520);
+        button.textContent = 'Open the magazine';
+      }
+      // the front cover: open the magazine at my first design
+      function open() {
+        moving = true;
+        rows.forEach(function (x) { x.at = 0; setUp(x); });
+        left.classList.remove('shut');
+        spread.classList.remove('closed');
+        button.textContent = 'Flip page ↻';
+        setTimeout(function () { left.classList.remove('on-top'); closed = moving = false; }, calm ? 0 : 1200);
+      }
+      function closedClick() {
+        if (moving) return;
+        if (left.classList.contains('is-back')) turnOver(); else open();
+      }
+      rows.forEach(setUp);
+      // click a strip (top, middle or bottom) and only that strip turns;
+      // click the closed magazine to open it again
+      spread.addEventListener('click', function (e) {
+        if (closed) return closedClick();
+        var b = book.getBoundingClientRect();
+        if (e.clientX < b.left) return; // the left page doesn't turn
+        var y = (e.clientY - b.top) / b.height;
+        flipRow(y < 1 / 3 ? 0 : y < 2 / 3 ? 1 : 2);
+      });
+      // the button turns all three, one after another (or opens the closed magazine)
+      button.addEventListener('click', function () {
+        if (closed) return closedClick();
+        rows.forEach(function (x, i) { setTimeout(function () { flipRow(i); }, i * 650); });
+      });
     })();
   </script>
   <dialog class="viewer" aria-label="My work">
