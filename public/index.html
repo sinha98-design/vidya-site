@@ -819,6 +819,11 @@
         #efe5d3;
     }
     .sb > * { position: absolute; margin: 0; }
+    /* my illustration, whole and full height; its white paper melts into the page */
+    .fb-slice .sb img.sb-fig {
+      display: block; width: auto; max-width: none; object-fit: fill; background: none;
+      mix-blend-mode: multiply;
+    }
     /* a photo printed with a white border, held down with tape */
     .sb .sb-photo {
       background: #fff; padding: 3.5% 3.5% 9%; box-shadow: 0 3px 8px rgba(60, 40, 20, .25);
@@ -1234,14 +1239,47 @@
       // until then, three stand-in pages show how the flip works.
       // each page is a scrapbook page: the design pinned in the middle, with
       // paint chips, tape and a note around it
+      // my fashion illustrations, in order. Each stands full height on its page,
+      // so the torn strips swap head, middle and feet between outfits.
+      // chips: three colours picked from the design itself
+      // fit: where the figure sits in its picture, measured from the picture:
+      //   [top of head, bottom of feet, centre of head (left to right),
+      //    picture width ÷ height, leftmost and rightmost drawn edge]
+      // so every head lands on the same line, every foot on the same line,
+      // and every figure stands in the middle of the page.
+      // half: the camo shirts are drawn from head to hip, so they end mid-page.
       var designs = [
-        { color: '#8b0000', label: 'Design 1', note: 'things that stop me', sub: 'light on petals',
-          chips: ['#8b0000', '#e7a3b4', '#2a2e38'], tape: ['#e7a3b4', '#c9a24a'] },
-        { color: '#2a2e38', label: 'Design 2', note: 'drawn from memory', sub: 'blue pencil',
-          chips: ['#2a2e38', '#c9a24a', '#dfa996'], tape: ['#c9a24a', '#e7a3b4'] },
-        { color: '#c9a24a', label: 'Design 3', note: 'colour first', sub: 'sunsets & bougainvillea',
-          chips: ['#c9a24a', '#8b0000', '#e7a3b4'], tape: ['#dfa996', '#c9a24a'] }
+        { src: 'images/designs/design-01.webp', chips: ['#4a2238', '#8c6a78', '#f0d9c8'], fit: [0.03, 0.95, 0.615, 0.707, 0.085, 0.922] },
+        { src: 'images/designs/design-02.webp', chips: ['#3a0008', '#4f3242', '#8a3a52'], fit: [0.067, 0.973, 0.61, 0.707, 0, 1] },
+        { src: 'images/designs/design-03.webp', chips: ['#ede0c4', '#f4e7e8', '#c58a62'], fit: [0.015, 0.988, 0.63, 0.707, 0.039, 0.979] },
+        { src: 'images/designs/design-04.webp', chips: ['#1b2f38', '#0b0b0b', '#9a8496'], fit: [0.025, 0.99, 0.51, 0.707, 0.269, 0.678] },
+        { src: 'images/designs/design-05.webp', chips: ['#0b0b0b', '#6e655c', '#c9b9a8'], fit: [0.022, 0.995, 0.508, 0.707, 0.223, 0.678] },
+        { src: 'images/designs/design-06.webp', chips: ['#9c0038', '#f9b8dd', '#141414'], fit: [0.005, 0.958, 0.48, 0.692, 0.314, 0.643] },
+        { src: 'images/designs/design-07.webp', chips: ['#e8e01e', '#e8227a', '#e2400f'], fit: [0.005, 0.958, 0.48, 0.692, 0.314, 0.643] },
+        { src: 'images/designs/design-08.webp', chips: ['#a62238', '#d63047', '#5a0010'], fit: [0.025, 0.968, 0.511, 0.707, 0.314, 0.678] },
+        { src: 'images/designs/design-09.webp', chips: ['#d23048', '#a32238', '#5a0010'], fit: [0.025, 0.968, 0.511, 0.707, 0.314, 0.678] },
+        { src: 'images/designs/design-10.webp', chips: ['#4a4a3a', '#6b6046', '#2e3122'], fit: [0.008, 1, 0.523, 0.714, 0.143, 0.955], half: true },
+        { src: 'images/designs/design-11.jpg', chips: ['#5a5848', '#7b7a4e', '#2e3122'], fit: [0.008, 1, 0.523, 0.714, 0.168, 0.93], half: true },
+        { src: 'images/designs/design-12.webp', chips: ['#4a4a3a', '#6b6046', '#2e3122'], fit: [0.008, 1, 0.523, 0.714, 0.143, 0.955], half: true }
       ];
+      // where the picture goes on the page, as percentages of the page
+      var HEAD = 3.5, FEET = 96.5, HIP = 58;
+      function place(d) {
+        var f = d.fit, end = d.half ? HIP : FEET;
+        var h = (end - HEAD) / (f[1] - f[0]);         // picture height
+        var w = h * f[3] * (4 / 3);                   // picture width (the page is 3 wide, 4 tall)
+        var top = HEAD - f[0] * h;
+        var left = 50 - f[2] * w;                     // head in the middle
+        // never cut off the drawing at the page edge (unless it was drawn to bleed off)
+        if (f[4] > 0.01 && left + f[4] * w < 1) left = 1 - f[4] * w;
+        if (f[5] < 0.99 && left + f[5] * w > 99) left = 99 - f[5] * w;
+        return 'height:' + h.toFixed(2) + '%;width:' + w.toFixed(2) + '%;top:' + top.toFixed(2) + '%;left:' + left.toFixed(2) + '%';
+      }
+      var tapes = [['#e7a3b4', '#c9a24a'], ['#c9a24a', '#e7a3b4'], ['#dfa996', '#c9a24a']];
+      designs.forEach(function (d, i) {
+        d.label = 'No. ' + (i < 9 ? '0' : '') + (i + 1);
+        d.tape = tapes[i % tapes.length];
+      });
       var pages = book.querySelector('.fb-pages');
       var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       
@@ -1310,12 +1348,19 @@
             '<svg class="fb-mast" viewBox="0 0 300 64"><text x="150" y="56" text-anchor="middle" textLength="290" lengthAdjust="spacingAndGlyphs">VIDYA SINHA</text></svg>' +
             '<img class="fb-cover-fig" src="images/cover-figure.png" alt="" decoding="async">' +
             '</div>';
+        } else if (d.src) {
+          // my illustration, whole, drawn straight onto the scrapbook page
+          var t = d.tape;
+          box.innerHTML = '<div class="sb">' +
+            '<img class="sb-fig" src="' + d.src + '" alt="" decoding="async" style="' + place(d) + '">' +
+            '<span class="sb-tape" style="left:6%;top:3.5%;width:24%;height:4%;transform:rotate(-14deg);--tape:' + t[0] + '"></span>' +
+            '<div class="sb-chips" style="right:5%;top:5%;width:12%;flex-direction:column;transform:rotate(4deg)">' +
+              d.chips.map(function (c) { return '<i style="--c:' + c + ';aspect-ratio:4/3"></i>'; }).join('') + '</div>' +
+            '<p class="sb-note" style="left:5%;bottom:5%;transform:rotate(-4deg)">' + d.label + '</p>' +
+            '<span class="sb-tape" style="right:6%;bottom:4%;width:22%;height:4%;transform:rotate(-10deg);--tape:' + t[1] + '"></span>' +
+            '</div>';
         } else {
-          // the design in the middle: my picture once it's here, a stand-in until then
-          var main = d.src
-            ? '<img src="' + d.src + '" alt="" decoding="async" style="width:100%;height:100%;object-fit:contain">'
-            : '<div class="fb-art" style="background:' + d.color + '"><div><b>' + d.label + '</b><small>my design goes here</small></div></div>';
-          box.innerHTML = scrapbook(d, main);
+          box.innerHTML = scrapbook(d, '<div class="fb-art" style="background:' + d.color + '"><div><b>' + d.label + '</b><small>my design goes here</small></div></div>');
         }
         return box;
       }
@@ -1384,13 +1429,13 @@
         box.className = 'fb-slice';
         var t = d.tape || ['#e7a3b4', '#c9a24a'];
         box.innerHTML = '<div class="sb">' +
-          '<p class="sb-note" style="left:10%;top:7%;width:56%;font-size:1.25em;transform:rotate(-3deg)">' +
-            (d.note || '') + (d.sub ? '<small>' + d.sub + '</small>' : '') + '</p>' +
+          (d.note ? '<p class="sb-note" style="left:10%;top:7%;width:56%;font-size:1.25em;transform:rotate(-3deg)">' +
+            d.note + (d.sub ? '<small>' + d.sub + '</small>' : '') + '</p>' : '') +
           '<span class="sb-tape" style="left:44%;top:4.5%;width:22%;height:4%;transform:rotate(18deg);--tape:' + t[0] + '"></span>' +
           '<div class="sb-chips" style="right:9%;top:40%;width:24%;flex-direction:column;transform:rotate(5deg)">' +
             (d.chips || []).map(function (c) { return '<i style="--c:' + c + ';aspect-ratio:4/3"></i>'; }).join('') + '</div>' +
           '<p class="sb-note" style="left:12%;top:46%;width:44%;transform:rotate(2deg)">' + (d.label || '') +
-            '<small>notes &amp; colours</small></p>' +
+            '<small>colours</small></p>' +
           '<svg class="sb-doodle" viewBox="0 0 24 24" style="left:20%;bottom:14%;width:14%" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.4-9.3C1.2 8.2 3.4 4.8 6.9 4.8c2.2 0 3.6 1.3 5.1 3.1 1.5-1.8 2.9-3.1 5.1-3.1 3.5 0 5.7 3.4 4.3 6.9C19.5 16.4 12 21 12 21z"/></svg>' +
           '<span class="sb-tape" style="right:14%;bottom:12%;width:26%;height:4%;transform:rotate(-12deg);--tape:' + t[1] + '"></span>' +
           '</div>';
