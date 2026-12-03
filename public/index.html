@@ -758,12 +758,12 @@
     .fb-book::before { inset: 3px -5px -4px 0; }
     /* every strip covers the whole page and is cut to its band by its torn edges,
        so neighbouring strips meet along the same tear, like one sheet ripped in three */
-    .fb-pages { position: absolute; inset: 0; background: #f1eee9; }
+    .fb-pages { position: absolute; inset: 0; background: #b9b3aa; /* the shadow line where the torn edges meet */ }
     .fb-row { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
     .fb-under, .fb-front, .fb-back {
       position: absolute; inset: 0; overflow: hidden;
       /* the paper's white core, seen along the tear: soft, slightly grainy fibres */
-      background: #f6f4f0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.55  0 0 0 0 0.52  0 0 0 0 0.48  0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+      background: #efece7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .9' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.48  0 0 0 0 0.45  0 0 0 0.55 -0.08'/%3E%3C/filter%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.43  0 0 0 0 0.4  0 0 0 0.3 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23f)'/%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
     }
     .fb-ink { position: absolute; inset: 0; }
     .fb-leaf {
@@ -780,7 +780,7 @@
     }
     .fb-land-paper {
       position: absolute; inset: 0;
-      background: #f6f4f0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.55  0 0 0 0 0.52  0 0 0 0 0.48  0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+      background: #efece7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .9' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.48  0 0 0 0 0.45  0 0 0 0.55 -0.08'/%3E%3C/filter%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.43  0 0 0 0 0.4  0 0 0 0.3 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23f)'/%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
     }
     .fb-land.on { display: block; }
     .fb-back {
@@ -872,7 +872,7 @@
     }
     /* my figure stands in front of the masthead, head over the letters, like a real cover */
     .fb-slice .fb-cover-fig {
-      position: absolute; left: 50%; bottom: 0; height: 88%; width: auto; transform: translateX(-50%);
+      position: absolute; left: 50%; bottom: 1%; height: 90%; width: auto; transform: translateX(-50%);
       background: none; object-fit: fill;
       filter: drop-shadow(0 8px 14px rgba(80, 0, 0, .18));
     }
@@ -1288,7 +1288,7 @@
       // a tear wanders gently, with small rough bites, like ripped magazine paper.
       // like a real torn sheet: the tear wanders slowly, and the white paper core
       // swells into soft lumps in places and thins to a thread in others
-      var N = 110;
+      var N = 220; // many small points, so the edge can be rough and fibrous
       function waves(k) { // a few slow random waves added together
         var w = [];
         for (var j = 0; j < k; j++) w.push([Math.random() * 2 + 0.6 + j, Math.random() * 6.3, Math.random()]);
@@ -1308,20 +1308,24 @@
       }
       function bumps(count) {
         var b = [];
-        for (var j = 0; j < count; j++) b.push([Math.random(), 0.04 + Math.random() * 0.08, 1 + Math.random() * 3.5]);
+        for (var j = 0; j < count; j++) b.push([Math.random(), 0.03 + Math.random() * 0.09, 2 + Math.random() * 6]);
         return b;
       }
       function tearLine(at) {
-        var line = [], wander = waves(3), up = bumps(3), down = bumps(3);
+        // like hand-torn paper: the tear wanders, the edge is rough with tiny
+        // fibres and bites, and the white paper core is wide in places, thin in others
+        var line = [], wander = waves(3), up = bumps(4), down = bumps(4), rough = 0;
         for (var i = 0; i <= N; i++) {
           var t = i / N;
+          rough += (Math.random() - 0.5) * 1.6;
+          rough = Math.max(-2.6, Math.min(2.6, rough)) * 0.92;
           line.push({
             x: t * 100, at: at,
-            dy: wander(t) * 6,
-            // white core shown on the strip above / below, with a fine fuzzy edge
-            above: 0.6 + lumps(t, up, 4.5) + Math.random() * 0.8,
-            below: 0.6 + lumps(t, down, 4.5) + Math.random() * 0.8,
-            fuzz: (Math.random() - 0.5) * 1.1
+            dy: wander(t) * 6 + rough + (Math.random() - 0.5) * 1.4,
+            // white core shown on the strip above / below; its inner edge is ragged too
+            above: 1.6 + lumps(t, up, 9) + Math.random() * 2.2,
+            below: 1.6 + lumps(t, down, 9) + Math.random() * 2.2,
+            fuzz: (Math.random() - 0.5) * 0.8
           });
         }
         return line;
@@ -1335,9 +1339,9 @@
       function band(r, inset, mirror) {
         var out = [], i, p;
         if (r === 0) out.push((mirror ? 100 : 0) + '% 0%', (mirror ? 0 : 100) + '% 0%');
-        else for (i = 0; i <= N; i++) { p = tears[r - 1][i]; out.push(pt(p.x, p, 0.4 + p.fuzz * 0.5 + (inset ? p.below : 0), mirror)); }
+        else for (i = 0; i <= N; i++) { p = tears[r - 1][i]; out.push(pt(p.x, p, 0.7 + p.fuzz + (inset ? p.below : 0), mirror)); }
         if (r === 2) out.push((mirror ? 0 : 100) + '% 100%', (mirror ? 100 : 0) + '% 100%');
-        else for (i = N; i >= 0; i--) { p = tears[r][i]; out.push(pt(p.x, p, -0.4 + p.fuzz * 0.5 - (inset ? p.above : 0), mirror)); }
+        else for (i = N; i >= 0; i--) { p = tears[r][i]; out.push(pt(p.x, p, -0.7 + p.fuzz - (inset ? p.above : 0), mirror)); }
         return 'polygon(' + out.join(',') + ')';
       }
       function art(d) {
@@ -1346,7 +1350,7 @@
         if (d.cover) {
           box.innerHTML = '<div class="fb-cover">' +
             '<svg class="fb-mast" viewBox="0 0 300 64"><text x="150" y="56" text-anchor="middle" textLength="290" lengthAdjust="spacingAndGlyphs">VIDYA SINHA</text></svg>' +
-            '<img class="fb-cover-fig" src="images/cover-figure.png" alt="" decoding="async">' +
+            '<img class="fb-cover-fig" src="images/cover-figure-torn.png" alt="" decoding="async">' +
             '</div>';
         } else if (d.src) {
           // my illustration, whole, drawn straight onto the scrapbook page
