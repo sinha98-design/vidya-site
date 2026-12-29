@@ -783,6 +783,9 @@
       background: #efece7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .9' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.48  0 0 0 0 0.45  0 0 0 0.55 -0.08'/%3E%3C/filter%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.43  0 0 0 0 0.4  0 0 0 0.3 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23f)'/%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
     }
     .fb-land.on { display: block; }
+    /* a whole page is one sheet: only one copy shows and turns, so nothing doubles up mid-turn */
+    .fb-book.whole .fb-row + .fb-row { visibility: hidden; }
+    .fb-land.whole.extra { display: none !important; }
     /* a whole page (like No. 03): no tears, the page shows and turns in one piece */
     .fb-book.whole .fb-under, .fb-book.whole .fb-front, .fb-book.whole .fb-back,
     .fb-book.whole .fb-ink, .fb-land.whole .fb-land-paper, .fb-land.whole .fb-ink { clip-path: none !important; }
@@ -1532,7 +1535,9 @@
       // the turned strip settles onto the left page, showing the back of the design it came from
       function landRow(x, d) {
         x.landInk.textContent = ''; x.landInk.appendChild(backArt(d));
-        x.land.classList.toggle('whole', !!d.whole || book.classList.contains('whole')); // a whole page lands untorn
+        var wholeLand = !!d.whole || book.classList.contains('whole');
+        x.land.classList.toggle('whole', wholeLand); // a whole page lands untorn
+        x.land.classList.toggle('extra', wholeLand && rows.indexOf(x) > 0); // ...and as one sheet
         x.land.classList.add('on');
       }
       // the magazine starts closed, showing my cover on the front
@@ -1569,14 +1574,14 @@
         if (closed || moving || !atEnd()) return;
         if (rows[0].at >= last) return close();
         syncWhole(rows[0].at + 1);
-        rows.forEach(function (x, i) { setTimeout(function () { flipRow(i, true); }, i * 110); });
+        rows.forEach(function (x, i) { setTimeout(function () { flipRow(i, true); }, book.classList.contains('whole') ? 0 : i * 110); });
       }
       // ...and back to the previous model
       function pageBack() {
         if (closed || moving || !atStart()) return;
         if (rows[0].at <= 0) return close(true);
         syncWhole(rows[0].at - 1);
-        rows.forEach(function (x, i) { setTimeout(function () { flipBack(i, true); }, i * 110); });
+        rows.forEach(function (x, i) { setTimeout(function () { flipBack(i, true); }, book.classList.contains('whole') ? 0 : i * 110); });
       }
       // turn one strip over to its next design; inside a model's group only,
       // unless the whole page is turning (cross)
