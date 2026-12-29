@@ -881,6 +881,24 @@
     }
     .fb-caption { margin: 18px 0 0; font-weight: 700; color: var(--ink); text-align: center; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; }
     .fb-spread:focus-visible { outline: 3px solid var(--gold); outline-offset: 10px; }
+    /* ---------- Opening: my things drop in and stack up ---------- */
+    .welcome { padding: 1.5cm 24px; }
+    .stack { position: relative; display: block; width: min(100%, 440px); aspect-ratio: 720 / 560; overflow: hidden; margin: 8px auto 0; padding: 0; border: 0; background: none; cursor: pointer; }
+    .stack:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; border-radius: 8px; }
+    .stack img { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; opacity: 0; pointer-events: none;
+      /* the soft shadow fades out instead of stopping at the picture's edge */
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
+              mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent); }
+    /* without JavaScript, or with motion turned off, the finished stack simply shows */
+    .stack .st-stage:nth-of-type(11) { opacity: 1; }
+    .anim .stack .st-stage:nth-of-type(11) { opacity: 0; }
+    @media (min-width: 860px) {
+      /* laptop: my name on the left, the stack on the right */
+      .welcome { display: grid; grid-template-columns: 1fr minmax(0, 520px); grid-template-rows: 1fr auto auto 1fr; column-gap: 48px; max-width: 72rem; margin: 0 auto; }
+      .welcome h1 { grid-area: 2 / 1; }
+      .welcome .enter { grid-area: 3 / 1; }
+      .stack { grid-area: 1 / 2 / 5 / 3; width: 100%; margin: 0; }
+    }
   </style>
 </head>
 <body>
@@ -893,6 +911,21 @@
       <span class="stamp" role="img" aria-label="Portfolio"></span>
       <span class="enter-arrow">Scroll &darr;</span>
     </a>
+    <!-- my things drop in one by one and stack up; click to play again -->
+    <button class="stack" type="button" aria-label="A stack of my things: my Mid-Dissolve and Colour Blocking books, drawing paper, prints of my fashion designs, a tin of coloured pencils and an instant camera. Play the animation again.">
+      <img class="st-stage" src="images/stack/stage1.webp" width="720" height="671" alt="" decoding="async">
+      <img class="st-drop" src="images/stack/drop1.webp" width="720" height="671" alt="" decoding="async">
+      <img class="st-stage" src="images/stack/stage2.webp" width="720" height="671" alt="" decoding="async">
+      <img class="st-drop" src="images/stack/drop2.webp" width="720" height="671" alt="" decoding="async">
+      <img class="st-stage" src="images/stack/stage3.webp" width="720" height="671" alt="" decoding="async">
+      <img class="st-drop" src="images/stack/drop3.webp" width="720" height="671" alt="" decoding="async">
+      <img class="st-stage" src="images/stack/stage4.webp" width="720" height="671" alt="" decoding="async">
+      <img class="st-drop" src="images/stack/drop4.webp" width="720" height="671" alt="" decoding="async">
+      <img class="st-stage" src="images/stack/stage5.webp" width="720" height="671" alt="" decoding="async">
+      <img class="st-drop" src="images/stack/drop5.webp" width="720" height="671" alt="" decoding="async">
+      <img class="st-stage" src="images/stack/stage6.webp" width="720" height="671" alt="" decoding="async">
+      <img class="st-drop" src="images/stack/drop6.webp" width="720" height="671" alt="" decoding="async">
+    </button>
   </header>
 
   <!-- My introduction, typed out when it scrolls into view -->
@@ -1083,9 +1116,45 @@
       var welcome = document.querySelector('.welcome');
       if (!welcome) return;
       document.documentElement.classList.add('anim');
-      // the invitation slides in shortly after the page opens,
-      // and the Portfolio stamp starts pulsing once you scroll
-      setTimeout(function () { welcome.classList.add('entered'); }, 500);
+      // my things fall in one by one, like objects dropped onto a pile:
+      // each one falls under gravity, lands with a small bounce, then the
+      // settled pile (with its real shadows) takes its place. When the camera
+      // lands, "This is my Portfolio" comes in. Scrolling skips the wait.
+      var stack = welcome.querySelector('.stack');
+      var stages = stack.querySelectorAll('.st-stage');
+      var drops = stack.querySelectorAll('.st-drop');
+      var timers = [];
+      // [start ms, fall ms, sway deg]: books fall fast, paper drifts down
+      var plan = [[250, 520, 0], [900, 500, 0], [1500, 760, 5], [2350, 720, -6], [3150, 520, 0], [3800, 560, 0]];
+      function play() {
+        timers.forEach(clearTimeout); timers = [];
+        stack.getAnimations({ subtree: true }).forEach(function (a) { a.cancel(); });
+        stages.forEach(function (s) { s.style.opacity = 0; });
+        drops.forEach(function (d) { d.style.opacity = 0; });
+        plan.forEach(function (p, k) {
+          timers.push(setTimeout(function () {
+            var d = drops[k];
+            d.style.opacity = 1;
+            var fall = d.animate([
+              { transform: 'translateY(-115%) rotate(' + p[2] + 'deg)', opacity: 0 },
+              { opacity: 1, offset: .15 },
+              { transform: 'translateY(0) rotate(0deg)', opacity: 1 }
+            ], { duration: p[1], easing: p[2] ? 'cubic-bezier(.3,.1,.5,1)' : 'cubic-bezier(.55,0,1,.45)' });
+            fall.onfinish = function () {
+              stages[k].style.opacity = 1;
+              if (k) stages[k - 1].style.opacity = 0;
+              d.style.opacity = 0;
+              // the pile gives a little under the weight, then settles
+              var dip = k < 2 || k > 3 ? 1.6 : .6;
+              stack.animate([{ transform: 'none' }, { transform: 'translateY(' + dip + '%) scaleY(.992)', offset: .35 }, { transform: 'translateY(-' + dip / 3 + '%)', offset: .7 }, { transform: 'none' }],
+                { duration: 300, easing: 'ease-out' });
+              if (k === plan.length - 1) welcome.classList.add('entered');
+            };
+          }, p[0]));
+        });
+      }
+      if (stack.animate) play(); else welcome.classList.add('entered');
+      stack.addEventListener('click', function () { if (stack.animate) play(); });
       function check() {
         var y = window.scrollY || window.pageYOffset;
         if (y > 5) welcome.classList.add('entered');
@@ -1217,8 +1286,8 @@
       var startedAt = Date.now();
       function afterStamp(fn) {
         (function wait() {
-          // start once the stamp lands, or after 2.5 s at most, so it never gets stuck
-          if (!stamp || stampLanded || Date.now() - startedAt > 2500) {
+          // start once the stamp lands or the visitor scrolls, or after 9 s at most
+          if (!stamp || stampLanded || stamp.closest('.welcome').classList.contains('pulsing') || Date.now() - startedAt > 9000) {
             setTimeout(fn, 250);
           } else {
             setTimeout(wait, 100);
