@@ -1529,7 +1529,7 @@
       // the turned strip settles onto the left page, showing the back of the design it came from
       function landRow(x, d) {
         x.landInk.textContent = ''; x.landInk.appendChild(backArt(d));
-        x.land.classList.toggle('whole', !!d.whole); // a whole page lands untorn
+        x.land.classList.toggle('whole', !!d.whole || book.classList.contains('whole')); // a whole page lands untorn
         x.land.classList.add('on');
       }
       // the magazine starts closed, showing my cover on the front
@@ -1545,12 +1545,18 @@
       function groupOf(n) { for (var g = 0; g < groups.length; g++) if (n <= groups[g][1]) return groups[g]; return groups[groups.length - 1]; }
       function atEnd() { return rows.every(function (r) { return !r.busy && r.at === groupOf(r.at)[1]; }); }
       function atStart() { return rows.every(function (r) { return !r.busy && r.at === groupOf(r.at)[0]; }); }
-      // a whole (untorn) page: while it shows, or turns in or out, the tears disappear
+      // the page is only torn while its strips can still turn one by one.
+      // When every strip is on the last outfit for this model (or the design
+      // is a whole page, like No. 03), the next click turns the whole page,
+      // so it shows whole, with no tears.
+      function untorn(n) {
+        return !!designs[n] && (designs[n].whole || n === groupOf(n)[1]);
+      }
       function syncWhole(turningTo) {
         if (rows.some(function (r) { return r.busy; }) && turningTo === undefined) return;
-        var here = designs[rows[0].at];
         var same = rows.every(function (r) { return r.at === rows[0].at; });
-        var on = (same && here.whole) || (turningTo !== undefined && designs[turningTo] && designs[turningTo].whole);
+        // while a whole page turns over, it stays whole; the tears come back once it has landed
+        var on = (same && untorn(rows[0].at)) || (turningTo !== undefined && untorn(turningTo));
         book.classList.toggle('whole', !!on);
       }
       // the whole page turns to the next model (or the magazine closes after the last)
