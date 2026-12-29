@@ -849,6 +849,8 @@
     .sb .sb-main::after { bottom: -4%; right: -8%; width: 30%; height: 11%; transform: rotate(-35deg); --tape: #c9a24a; }
     /* paint chips in my colours */
     .sb .sb-chips { display: flex; gap: 4%; width: 36%; }
+    /* the colour chips are hidden on every page for now */
+    .sb .sb-chips { display: none !important; }
     .sb .sb-chips i {
       flex: 1; aspect-ratio: 3 / 4; background: var(--c); border: 3px solid #fff; border-bottom-width: 9px;
       box-shadow: 0 2px 5px rgba(60, 40, 20, .22);
@@ -980,7 +982,7 @@
     <!-- starts closed on my cover; click to open, flip the torn strips, and it closes at the end -->
     <div class="fb-spread closed">
       <div class="fb-left shut on-top" aria-hidden="true"><div class="fb-left-in"></div><div class="fb-left-out"><div class="fb-front-cover"></div><div class="fb-back-cover"><span>VIDYA SINHA</span></div></div></div>
-      <div class="fb-book" role="img" aria-label="A glossy magazine with my name and illustration on the cover; inside, the right page is torn into three strips that flip one by one through my illustration designs">
+      <div class="fb-book" role="img" aria-label="A glossy magazine with my name and illustration on the cover; inside, one page for each of my illustration designs">
         <div class="fb-pages" aria-hidden="true"></div>
       </div>
     </div>
@@ -1351,6 +1353,7 @@
       designs.forEach(function (d, i) {
         d.label = 'No. ' + (i < 9 ? '0' : '') + (i + 1);
         d.tape = tapes[i % tapes.length];
+        d.whole = true; // no tears on any page
       });
       var pages = book.querySelector('.fb-pages');
       var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1541,7 +1544,9 @@
       // designs drawn on the same model share a group: the torn strips only mix
       // outfits inside a group, so the bodies always match; then the whole page
       // turns to the next model
-      var groups = [[0, 1], [2, 2], [3, 4], [5, 6], [7, 8], [9, 11]]; // No. 03 is a whole page of its own
+      // every page is now one whole sheet that turns as a full page (no torn strips).
+      // To bring the torn strips back, use: [[0, 1], [2, 2], [3, 4], [5, 6], [7, 8], [9, 11]]
+      var groups = designs.map(function (d, i) { return [i, i]; });
       function groupOf(n) { for (var g = 0; g < groups.length; g++) if (n <= groups[g][1]) return groups[g]; return groups[groups.length - 1]; }
       function atEnd() { return rows.every(function (r) { return !r.busy && r.at === groupOf(r.at)[1]; }); }
       function atStart() { return rows.every(function (r) { return !r.busy && r.at === groupOf(r.at)[0]; }); }
